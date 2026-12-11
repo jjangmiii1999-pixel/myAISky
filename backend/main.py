@@ -14,6 +14,7 @@ myAISky — AI Weather & Agent Monitoring Dashboard (FastAPI 백엔드)
 """
 
 import asyncio
+import sqlite3
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime
 from typing import List, Optional, Tuple
@@ -44,7 +45,11 @@ def collect_and_store() -> Tuple[Optional[WeatherResponse], bool]:
         return weather, False
 
     timestamp = f"{weather.observed_at}:00"
-    record, created = database.save_weather(weather.temperature, weather.condition, timestamp)
+    try:
+        record, created = database.save_weather(weather.temperature, weather.condition, timestamp)
+    except sqlite3.Error as exc:  # DB 잠금 등으로 적재만 실패해도 날씨 응답은 돌려준다
+        add_log("ERROR", "DBAgent", f"weather_logs 적재 실패: {exc.__class__.__name__}")
+        return weather, False
     if created:
         add_log("SUCCESS", "DBAgent", f"weather_logs #{record.id} 적재 · {record.timestamp} {record.temperature:.1f}°C {record.condition}")
     weather.saved_record = record
@@ -117,7 +122,8 @@ def dashboard() -> FileResponse:
 def api_weather() -> WeatherResponse:
     """기상청(KMA) 초단기실황 조회 + SQLite 자동 적재(관측 시각당 1건).
 
-    기상청 호출이 실패하면 마지막 기상청 데이터를 stale=true 로 반환하고, 그것도 없으면 503.
+    기상청 호출이 실패하면 마지막 기상청 데이터(메모리 → SQLite 최근 기록)를 stale=true 로 반환하고,
+    그것도 없으면 503. stale 데이터는 다시 적재하지 않는다.
     """
     weather, _ = collect_and_store()
     if weather is None:
