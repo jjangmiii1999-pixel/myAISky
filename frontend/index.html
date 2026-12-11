@@ -28,7 +28,7 @@
     </div>
     <div class="card stat"><div class="label">습도</div><div class="value" id="s-hum">--<small>%</small></div><div class="sub">상대습도</div></div>
     <div class="card stat"><div class="label">풍속 · 강수</div><div class="value" id="s-wind">--<small>m/s</small></div><div class="sub" id="s-rain">1시간 강수 -</div></div>
-    <div class="card stat"><div class="label">데이터 소스</div><div class="value" id="s-src" style="font-size:20px">-</div><div class="sub" id="s-time">-</div></div>
+    <div class="card stat"><div class="label">데이터 소스</div><div class="value src" id="s-src">-</div><div class="sub" id="s-time">-</div></div>
   </section>
 
   <!-- 메인 2분할 -->
@@ -37,8 +37,8 @@
       <div class="card">
         <h2>실시간 기상 데이터 분석 <small id="loc">-</small></h2>
         <dl class="analysis">
-          <div><dt>24h 최고</dt><dd id="a-max">-</dd></div>
-          <div><dt>24h 최저</dt><dd id="a-min">-</dd></div>
+          <div><dt>전후 6h 최고</dt><dd id="a-max">-</dd></div>
+          <div><dt>전후 6h 최저</dt><dd id="a-min">-</dd></div>
           <div><dt>일교차</dt><dd id="a-range">-</dd></div>
         </dl>
         <p class="insight" id="insight">데이터를 불러오는 중입니다…</p>
@@ -48,7 +48,7 @@
         <div class="forecast" id="forecast"><div class="empty">예보를 불러오는 중…</div></div>
       </div>
       <div class="card">
-        <h2>온도 트렌드 <small>전후 12시간</small></h2>
+        <h2>온도 트렌드 <small>KMA 실황 6시간 + 예보 6시간</small></h2>
         <svg id="chart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg>
       </div>
     </div>

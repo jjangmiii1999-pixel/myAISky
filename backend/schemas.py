@@ -37,9 +37,11 @@ class WeatherResponse(BaseModel):
     rain_1h: Optional[float] = None  # mm
     condition: str
     icon: str
-    source: str  # "KMA" | "Open-Meteo" | "Sample"
+    source: str  # "Korea Meteorological Administration (KMA)"
     observed_at: str  # "YYYY-MM-DD HH:MM"
-    trend: List[TrendPoint]
+    stale: bool = False  # True 면 기상청 호출 실패로 마지막 성공 데이터를 보여주는 중
+    trend: List[TrendPoint]  # 지난 관측 + 현재 + 향후 예보
+    trend_now_index: int = 0  # trend 에서 현재 관측값의 위치
     forecast: List[ForecastPoint] = []
     saved_record: Optional[WeatherRecord] = None  # 이번 조회로 DB에 적재된(또는 이미 있던) 기록
 

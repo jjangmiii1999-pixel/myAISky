@@ -66,6 +66,7 @@ h1 span { color: var(--sky); }
 .now-icon { font-size: 46px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(60,90,130,0.18)); transition: transform .4s; }
 .now-icon.pop { animation: pop .6s ease; }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.stat .value.src { font-size: 15px; line-height: 1.35; font-weight: 800; letter-spacing: -0.2px; }
 .stat .cond { font-weight: 700; color: var(--ink); font-size: 13px; }
 .live { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: .5px; background: #E8F5EE; color: var(--ok); vertical-align: middle; }
 .live.off { background: #FBF0DF; color: var(--warn); }

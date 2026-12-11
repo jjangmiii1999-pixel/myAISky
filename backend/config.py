@@ -35,8 +35,6 @@ KST = timezone(timedelta(hours=9))
 LOCATION_NAME = os.getenv("MYAISKY_LOCATION", "서울")
 KMA_NX = int(os.getenv("KMA_NX", "55"))
 KMA_NY = int(os.getenv("KMA_NY", "127"))
-LATITUDE = float(os.getenv("MYAISKY_LAT", "37.5665"))
-LONGITUDE = float(os.getenv("MYAISKY_LON", "126.9780"))
 KMA_SERVICE_KEY = os.getenv("KMA_SERVICE_KEY", "")
 
 # 기상청 데이터 자동 수집·적재 주기 (초). 0 이하이면 끔.
