@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .env
+
+# SQLite 런타임 데이터 (서버 시작 시 자동 생성)
+*.db
+*.db-journal
