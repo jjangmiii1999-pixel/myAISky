@@ -29,14 +29,38 @@ function renderChart(trend) {
     ${labels}`;
 }
 
+const SOURCE_LABELS = { KMA: "기상청 실황", "Open-Meteo": "Open-Meteo (대체)", Sample: "샘플 데이터" };
+
+function renderForecast(list) {
+  $("forecast").innerHTML = list.length
+    ? list.map(f => `
+        <div class="slot">
+          <div class="ft">${esc(f.time)}</div>
+          <div class="fi">${esc(f.icon)}</div>
+          <div class="fv">${f.temperature.toFixed(0)}°</div>
+          <div class="fc">${esc(f.condition)}</div>
+        </div>`).join("")
+    : `<div class="empty">기상청 예보를 받지 못했습니다</div>`;
+}
+
 function renderWeather(w) {
+  const icon = $("s-icon");
+  if (icon.textContent !== w.icon) {
+    icon.textContent = w.icon;
+    icon.classList.remove("pop"); void icon.offsetWidth; icon.classList.add("pop");
+  }
+  const isKma = w.source === "KMA";
+  $("s-live").textContent = isKma ? "LIVE" : "대체";
+  $("s-live").classList.toggle("off", !isKma);
   $("s-temp").innerHTML = `${w.temperature.toFixed(1)}<small>°C</small>`;
   $("s-cond").textContent = w.condition;
   $("s-hum").innerHTML = `${w.humidity != null ? w.humidity.toFixed(0) : "--"}<small>%</small>`;
   $("s-wind").innerHTML = `${w.wind_speed != null ? w.wind_speed.toFixed(1) : "--"}<small>m/s</small>`;
-  $("s-src").textContent = w.source;
-  $("s-time").textContent = `관측 ${w.observed_at}`;
-  $("loc").textContent = w.location;
+  $("s-rain").textContent = `1시간 강수 ${w.rain_1h != null ? w.rain_1h.toFixed(1) + "mm" : "-"}`;
+  $("s-src").textContent = SOURCE_LABELS[w.source] || w.source;
+  $("s-time").textContent = `관측 ${w.observed_at}${w.grid ? " · " + w.grid : ""}`;
+  $("loc").textContent = w.grid ? `${w.location} (${w.grid})` : w.location;
+  renderForecast(w.forecast || []);
 
   const temps = w.trend.map(p => p.temperature);
   if (temps.length) {
@@ -65,30 +89,35 @@ async function loadLogs() {
 async function loadRecords() {
   const res = await fetch("/api/weather/records?limit=10");
   const rows = await res.json();
+  $("db-total").textContent = res.headers.get("X-Total-Count") || rows.length;
   $("db-rows").innerHTML = rows.length
     ? rows.map(r => `<tr><td>#${r.id}</td><td>${r.temperature.toFixed(1)}°C</td><td>${esc(r.condition)}</td><td>${esc(r.timestamp)}</td></tr>`).join("")
     : `<tr><td colspan="4" class="empty">기록이 없습니다</td></tr>`;
 }
 
+// /api/weather 는 기상청 실측이면 서버에서 SQLite 자동 적재(관측 시각당 1건)까지 처리한다
 async function refreshWeather() {
   const res = await fetch("/api/weather");
-  renderWeather(await res.json());
+  const w = await res.json();
+  renderWeather(w);
+  loadRecords(); loadLogs();
+  return w;
 }
 
-// 수동 동기화: 현재 날씨를 받아 화면 갱신 + SQLite 적재
+// 수동 동기화: 지금 즉시 기상청 데이터를 받아 화면 갱신 + DB 적재
 async function syncWeather() {
   const btn = $("btn-sync");
-  btn.disabled = true; $("ctrl-status").textContent = "기상 데이터 동기화 · DB 적재 중…";
+  btn.disabled = true; $("ctrl-status").textContent = "기상청 데이터 동기화 중…";
   try {
-    await refreshWeather();
-    const res = await fetch("/api/weather/records", { method: "POST" });
-    if (!res.ok) throw new Error(res.status);
-    const rec = await res.json();
-    $("ctrl-status").textContent = `#${rec.id} 적재 완료 · ${new Date().toLocaleTimeString("ko-KR")}`;
+    const w = await refreshWeather();
+    const t = new Date().toLocaleTimeString("ko-KR");
+    $("ctrl-status").textContent = w.saved_record
+      ? `동기화 완료 · DB #${w.saved_record.id} (관측 ${w.saved_record.timestamp.slice(11, 16)}) · ${t}`
+      : `동기화 완료 · 기상청 응답 없음, 대체 데이터 표시(적재 안 함) · ${t}`;
   } catch (e) {
     $("ctrl-status").textContent = "동기화 실패";
   } finally {
-    btn.disabled = false; loadLogs(); loadRecords();
+    btn.disabled = false;
   }
 }
 
@@ -111,8 +140,7 @@ async function generateReport() {
 $("btn-sync").addEventListener("click", syncWeather);
 $("btn-report").addEventListener("click", generateReport);
 
-// 첫 로딩은 조회만 (새로고침할 때마다 DB가 쌓이지 않도록)
-refreshWeather().finally(loadLogs);
-loadRecords();
+// 첫 로딩 + 5분마다 실시간 갱신 (같은 관측 시각은 DB에 중복 적재되지 않음)
+refreshWeather().catch(() => { $("insight").textContent = "날씨 데이터를 불러오지 못했습니다."; });
 setInterval(loadLogs, 5000);
-setInterval(refreshWeather, 10 * 60 * 1000);
+setInterval(() => refreshWeather().catch(() => {}), 5 * 60 * 1000);

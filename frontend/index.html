@@ -18,10 +18,17 @@
 
   <!-- 상단 통계 카드 -->
   <section class="stats">
-    <div class="card stat"><div class="label">현재 기온</div><div class="value" id="s-temp">--<small>°C</small></div><div class="sub" id="s-cond">-</div></div>
+    <div class="card stat stat-now">
+      <div class="now-icon" id="s-icon">🌡️</div>
+      <div>
+        <div class="label">현재 기온 <span class="live" id="s-live">LIVE</span></div>
+        <div class="value" id="s-temp">--<small>°C</small></div>
+        <div class="sub cond" id="s-cond">-</div>
+      </div>
+    </div>
     <div class="card stat"><div class="label">습도</div><div class="value" id="s-hum">--<small>%</small></div><div class="sub">상대습도</div></div>
-    <div class="card stat"><div class="label">풍속</div><div class="value" id="s-wind">--<small>m/s</small></div><div class="sub">지상 10m</div></div>
-    <div class="card stat"><div class="label">데이터 소스</div><div class="value" id="s-src" style="font-size:22px">-</div><div class="sub" id="s-time">-</div></div>
+    <div class="card stat"><div class="label">풍속 · 강수</div><div class="value" id="s-wind">--<small>m/s</small></div><div class="sub" id="s-rain">1시간 강수 -</div></div>
+    <div class="card stat"><div class="label">데이터 소스</div><div class="value" id="s-src" style="font-size:20px">-</div><div class="sub" id="s-time">-</div></div>
   </section>
 
   <!-- 메인 2분할 -->
@@ -35,6 +42,10 @@
           <div><dt>일교차</dt><dd id="a-range">-</dd></div>
         </dl>
         <p class="insight" id="insight">데이터를 불러오는 중입니다…</p>
+      </div>
+      <div class="card">
+        <h2>기상청 초단기예보 <small>향후 6시간</small></h2>
+        <div class="forecast" id="forecast"><div class="empty">예보를 불러오는 중…</div></div>
       </div>
       <div class="card">
         <h2>온도 트렌드 <small>전후 12시간</small></h2>
@@ -52,15 +63,15 @@
   <section class="card">
     <h2>Manual Control Panel <small>수동 제어</small></h2>
     <div class="controls">
-      <button class="btn btn-primary" id="btn-sync">⟳ 데이터 동기화 · DB 적재</button>
+      <button class="btn btn-primary" id="btn-sync">⟳ 기상청 동기화 · DB 적재</button>
       <button class="btn btn-secondary" id="btn-report">✎ 리포트 생성</button>
       <span class="control-status" id="ctrl-status">대기 중</span>
     </div>
     <div id="report"></div>
 
-    <h3 class="db-title">SQLite 적재 기록 <small>weather_logs · 최근 10건</small></h3>
+    <h3 class="db-title">SQLite 적재 기록 <small>weather_logs · 기상청 관측 시각별 자동 적재 · 최근 10건 · 누적 <span id="db-total">0</span>건</small></h3>
     <table class="db-table">
-      <thead><tr><th>ID</th><th>기온</th><th>상태</th><th>적재 시각</th></tr></thead>
+      <thead><tr><th>ID</th><th>기온</th><th>상태</th><th>관측 시각 (timestamp)</th></tr></thead>
       <tbody id="db-rows"><tr><td colspan="4" class="empty">기록이 없습니다</td></tr></tbody>
     </table>
   </section>
